@@ -18,17 +18,28 @@ resource "google_service_account" "sas" {
   display_name = each.value
   depends_on   = [google_project_service.apis]
 }
+
 resource "random_password" "secrets" {
-  for_each = { orders_api_token = 32, pii_hmac_key = 64 }
-  length   = each.value
-  special  = false
+  for_each = {
+    orders_api_token = 32
+    pii_hmac_key     = 64
+  }
+  length  = each.value
+  special = false
 }
 
 resource "google_secret_manager_secret" "secrets" {
-  for_each   = { orders-api-token = "orders_api_token", pii-hmac-key = "pii_hmac_key" }
-  secret_id  = each.key
-  labels     = local.common_labels
-  replication { auto {} }
+  for_each = {
+    orders-api-token = "orders_api_token"
+    pii-hmac-key     = "pii_hmac_key"
+  }
+  secret_id = each.key
+  labels    = local.common_labels
+
+  replication {
+    auto {}
+  }
+
   depends_on = [google_project_service.apis]
 }
 
@@ -37,6 +48,7 @@ resource "google_secret_manager_secret_version" "secret_versions" {
   secret      = each.value.id
   secret_data = random_password.secrets[replace(each.key, "-", "_")].result
 }
+
 locals {
   secret_access = {
     api_srv = { secret = "orders-api-token", sa = "orders_api" }
