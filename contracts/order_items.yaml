@@ -1,0 +1,30 @@
+dataset: order_items
+owner: upstream-fulfillment-team
+format: csv
+frequency: daily
+sla_cut_off_utc: "02:00"
+grace_window_hours: 6
+primary_key: [order_id, item_id]
+watermark_column: updated_at
+quarantine_max_ratio: 0.01
+schema:
+  - name: order_id
+    type: string
+    required: true
+  - name: item_id
+    type: string
+    required: true
+  - name: product_id
+    type: string
+    required: true
+  - name: quantity
+    type: integer
+    required: true
+    min_value: 1
+  - name: unit_price
+    type: double
+    required: true
+    min_value: 0.0
+  - name: updated_at
+    type: timestamp
+    required: true

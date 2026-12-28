@@ -1,0 +1,40 @@
+dataset: customers
+owner: upstream-crm-team
+format: csv
+frequency: daily
+sla_cut_off_utc: "02:00"
+primary_key: [customer_id]
+watermark_column: updated_at
+quarantine_max_ratio: 0.01
+pii_columns: [name, email, phone, address]
+schema:
+  - name: customer_id
+    type: string
+    required: true
+  - name: name
+    type: string
+    required: true
+  - name: email
+    type: string
+    required: true
+  - name: phone
+    type: string
+    required: true
+  - name: address
+    type: string
+    required: true
+  - name: region
+    type: string
+    required: true
+    allowed_values: [NA, EU, UK, APAC]
+  - name: segment
+    type: string
+    required: true
+    allowed_values: [retail, vip, enterprise, smb]
+  - name: marketing_consent
+    type: string
+    required: true
+    allowed_values: [Y, N]
+  - name: updated_at
+    type: timestamp
+    required: true

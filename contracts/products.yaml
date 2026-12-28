@@ -1,0 +1,25 @@
+dataset: products
+owner: upstream-catalog-team
+format: csv
+frequency: weekly
+sla_cut_off_utc: "03:00"
+primary_key: [product_id]
+watermark_column: updated_at
+quarantine_max_ratio: 0.01
+schema:
+  - name: product_id
+    type: string
+    required: true
+  - name: product_name
+    type: string
+    required: true
+  - name: category
+    type: string
+    required: true
+  - name: list_price
+    type: double
+    required: true
+    min_value: 0.0
+  - name: updated_at
+    type: timestamp
+    required: true

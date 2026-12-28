@@ -1,0 +1,17 @@
+dataset: fx_rates
+owner: treasury-ops-team
+format: json
+frequency: daily
+sla_cut_off_utc: "02:00"
+primary_key: [rate_date, currency]
+quarantine_max_ratio: 0.0
+schema:
+  - name: rate_date
+    type: date
+    required: true
+  - name: base_currency
+    type: string
+    required: true
+  - name: rates_to_usd
+    type: map
+    required: true

@@ -1,0 +1,33 @@
+dataset: orders
+owner: upstream-checkout-team
+format: json
+frequency: hourly
+sla_cut_off_minutes: 60
+primary_key: [order_id]
+watermark_column: updated_at
+quarantine_max_ratio: 0.01
+schema:
+  - name: order_id
+    type: string
+    required: true
+  - name: customer_id
+    type: string
+    required: true
+  - name: order_status
+    type: string
+    required: true
+    allowed_values: [placed, completed, cancelled, refunded]
+  - name: order_total
+    type: double
+    required: true
+    min_value: 0.0
+  - name: currency
+    type: string
+    required: true
+    allowed_values: [USD, EUR, GBP, INR]
+  - name: created_at
+    type: timestamp
+    required: true
+  - name: updated_at
+    type: timestamp
+    required: true
