@@ -15,6 +15,7 @@ from google.api_core.exceptions import PreconditionFailed
 from google.cloud import bigquery, secretmanager, storage
 
 PROJECT_ID = "ecom-de-l3-2612281039"
+os.environ["CLOUDSDK_CORE_PROJECT"] = PROJECT_ID
 REGION = "us-central1"
 RAW_BUCKET = f"{PROJECT_ID}-raw"
 PROCESSED_BUCKET = f"{PROJECT_ID}-processed"
@@ -48,8 +49,15 @@ def get_secret(secret_id: str) -> str:
     return sm.access_secret_version(request={"name": name}).payload.data.decode("utf-8").strip()
 
 
+_TOKEN_CACHE: Dict[str, tuple[str, float]] = {}
+
+
 def get_id_token(audience: str, impersonate_sa: str = "") -> str:
     target_sa = impersonate_sa or f"sa-airflow@{PROJECT_ID}.iam.gserviceaccount.com"
+    cache_key = f"{target_sa}|{audience}"
+    cached = _TOKEN_CACHE.get(cache_key)
+    if cached and (time.monotonic() - cached[1]) < 2400:
+        return cached[0]
     cmd = [
         "gcloud",
         "auth",
@@ -57,7 +65,9 @@ def get_id_token(audience: str, impersonate_sa: str = "") -> str:
         f"--impersonate-service-account={target_sa}",
         f"--audiences={audience}",
     ]
-    return subprocess.check_output(cmd, text=True).strip()
+    token = subprocess.check_output(cmd, text=True).strip()
+    _TOKEN_CACHE[cache_key] = (token, time.monotonic())
+    return token
 
 
 def run_cmd(cmd: List[str], check: bool = True) -> subprocess.CompletedProcess:
