@@ -8,3 +8,4 @@ variable "bq_location" {
   default = "US"
 }
 variable "alert_email" { type = string }
+variable "admin_user_email" { type = string }

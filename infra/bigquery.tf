@@ -68,3 +68,73 @@ output "pii_policy_tag_id" {
 output "artifact_registry_repo" {
   value = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.repo.repository_id}"
 }
+
+resource "google_bigquery_table" "customer_pii" {
+  dataset_id          = google_bigquery_dataset.datasets["pii_vault"].dataset_id
+  table_id            = "customer_pii"
+  deletion_protection = false
+  description         = "Restricted PII vault storing raw contact details linked via customer_token"
+  labels              = merge(local.common_labels, { classification = "restricted_pii" })
+  clustering          = ["customer_id"]
+
+  schema = jsonencode([
+    {
+      name        = "customer_id"
+      type        = "STRING"
+      mode        = "REQUIRED"
+      description = "Raw customer identifier"
+    },
+    {
+      name        = "customer_token"
+      type        = "STRING"
+      mode        = "REQUIRED"
+      description = "HMAC-SHA256 keyed customer token"
+    },
+    {
+      name        = "name"
+      type        = "STRING"
+      mode        = "NULLABLE"
+      description = "Customer full name"
+      policyTags  = { names = [google_data_catalog_policy_tag.restricted_pii.name] }
+    },
+    {
+      name        = "email"
+      type        = "STRING"
+      mode        = "NULLABLE"
+      description = "Customer email address"
+      policyTags  = { names = [google_data_catalog_policy_tag.restricted_pii.name] }
+    },
+    {
+      name        = "phone"
+      type        = "STRING"
+      mode        = "NULLABLE"
+      description = "Customer phone number"
+      policyTags  = { names = [google_data_catalog_policy_tag.restricted_pii.name] }
+    },
+    {
+      name        = "address"
+      type        = "STRING"
+      mode        = "NULLABLE"
+      description = "Customer physical address"
+      policyTags  = { names = [google_data_catalog_policy_tag.restricted_pii.name] }
+    },
+    {
+      name        = "is_deleted"
+      type        = "BOOLEAN"
+      mode        = "REQUIRED"
+      description = "True when customer is purged under privacy request"
+    },
+    {
+      name        = "updated_at"
+      type        = "TIMESTAMP"
+      mode        = "REQUIRED"
+      description = "Last update timestamp"
+    },
+    {
+      name        = "run_id"
+      type        = "STRING"
+      mode        = "REQUIRED"
+      description = "Pipeline run ID"
+    }
+  ])
+}
