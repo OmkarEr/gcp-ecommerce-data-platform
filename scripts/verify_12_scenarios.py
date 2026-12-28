@@ -49,19 +49,10 @@ def get_secret(secret_id: str) -> str:
 
 
 def get_id_token(audience: str, impersonate_sa: str = "") -> str:
+    cmd = ["gcloud", "auth", "print-identity-token"]
     if impersonate_sa:
-        return subprocess.check_output(
-            [
-                "gcloud",
-                "auth",
-                "print-identity-token",
-                f"--impersonate-service-account={impersonate_sa}",
-                f"--audiences={audience}",
-            ],
-            text=True,
-        ).strip()
-    auth_req = google.auth.transport.requests.Request()
-    return google.oauth2.id_token.fetch_id_token(auth_req, audience)
+        cmd.extend([f"--impersonate-service-account={impersonate_sa}", f"--audiences={audience}"])
+    return subprocess.check_output(cmd, text=True).strip()
 
 
 def run_cmd(cmd: List[str], check: bool = True) -> subprocess.CompletedProcess:

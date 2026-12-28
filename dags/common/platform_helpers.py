@@ -6,7 +6,12 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
-from airflow.exceptions import AirflowException
+try:
+    from airflow.exceptions import AirflowException
+except ImportError:
+    class AirflowException(RuntimeError):
+        pass
+
 from google.cloud import bigquery
 
 PROJECT_ID = os.getenv("PROJECT_ID", "ecom-de-l3-2612281039")
