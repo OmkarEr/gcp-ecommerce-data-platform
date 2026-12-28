@@ -45,7 +45,7 @@ def get_tf_outputs() -> Dict[str, str]:
 def get_secret(secret_id: str) -> str:
     sm = secretmanager.SecretManagerServiceClient()
     name = f"projects/{PROJECT_ID}/secrets/{secret_id}/versions/latest"
-    return sm.access_secret_version(request={"name": name}).payload.data.decode("utf-8")
+    return sm.access_secret_version(request={"name": name}).payload.data.decode("utf-8").strip()
 
 
 def get_id_token(audience: str, impersonate_sa: str = "") -> str:
@@ -117,12 +117,20 @@ def main() -> None:
     bq = bigquery.Client(project=PROJECT_ID)
 
     # Set low chaos initially for deterministic test scenarios
-    requests.post(
+    init_resp = requests.post(
         f"{orders_url}/v1/admin/chaos",
         headers={"Authorization": f"Bearer {get_id_token(orders_url)}", "X-API-Token": api_token},
         json={"enabled": False},
         timeout=30,
-    ).raise_for_status()
+    )
+    if not init_resp.ok:
+        raise RuntimeError(f"Failed to configure orders-api chaos ({init_resp.status_code}): {init_resp.text}")
+    # requests.post(
+    #     f"{orders_url}/v1/admin/chaos",
+    #     headers={"Authorization": f"Bearer {get_id_token(orders_url)}", "X-API-Token": api_token},
+    #     json={"enabled": False},
+    #     timeout=30,
+    # ).raise_for_status()
 
     # -------------------------------------------------------------------------
     # SCENARIO 1: Extractor killed after page 50 of 75, then rerun
