@@ -95,7 +95,7 @@ resource "google_cloud_run_v2_service_iam_member" "pii_lookup_support_only" {
 
 # Allow project engineer to impersonate analyst & support personas via short-lived OIDC tokens (zero SA keys)
 resource "google_service_account_iam_member" "impersonate_personas" {
-  for_each           = toset(["persona_analyst", "persona_support"])
+  for_each           = toset(["persona_analyst", "persona_support", "airflow"])
   service_account_id = google_service_account.sas[each.key].name
   role               = "roles/iam.serviceAccountTokenCreator"
   member             = "user:${var.admin_user_email}"

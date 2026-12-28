@@ -49,9 +49,14 @@ def get_secret(secret_id: str) -> str:
 
 
 def get_id_token(audience: str, impersonate_sa: str = "") -> str:
-    cmd = ["gcloud", "auth", "print-identity-token"]
-    if impersonate_sa:
-        cmd.extend([f"--impersonate-service-account={impersonate_sa}", f"--audiences={audience}"])
+    target_sa = impersonate_sa or f"sa-airflow@{PROJECT_ID}.iam.gserviceaccount.com"
+    cmd = [
+        "gcloud",
+        "auth",
+        "print-identity-token",
+        f"--impersonate-service-account={target_sa}",
+        f"--audiences={audience}",
+    ]
     return subprocess.check_output(cmd, text=True).strip()
 
 
