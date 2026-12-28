@@ -1,7 +1,7 @@
 # Scenario 01: Extractor killed after page 50, then rerun
 
 **Status:** `PASSED`  
-**Captured At (UTC):** `2026-12-28T14:17:30.510677+00:00`
+**Captured At (UTC):** `2026-12-28T14:27:06.151862+00:00`
 
 ## Evidence & Execution Output
 
@@ -16,9 +16,9 @@ Final published manifest: {
   "updated_after": "2026-12-20T00:00:00Z",
   "updated_before": "2026-12-20T03:00:00Z",
   "page_count": 82,
-  "row_count": 2039,
-  "sha256_checksum": "ebbc02ca464d21abc8b4a4541776e6a899a385b33889521258c6ae1735900f7b",
+  "row_count": 2037,
+  "sha256_checksum": "96df2e980b23496879a93362c1f510551aa574752e5a51c37c1a7b5a6aab954b",
   "run_id": "scn1-resume",
-  "published_at": "2026-12-28T14:17:29.573831+00:00"
+  "published_at": "2026-12-28T14:27:05.306073+00:00"
 }
 ```

@@ -237,11 +237,20 @@ def main() -> None:
     # -------------------------------------------------------------------------
     # SCENARIO 4: Order from 20 days ago changes to refunded
     # -------------------------------------------------------------------------
-    old_order = list(
+    existing_completed = list(
         bq.query(
-            f"SELECT order_id, order_status, order_total_usd, CAST(order_date AS STRING) AS dt FROM `{PROJECT_ID}.curated.fact_orders` WHERE order_status = 'completed' LIMIT 1"
+            f"SELECT order_id, order_status, order_total_usd, CAST(order_date AS STRING) AS dt FROM `{PROJECT_ID}.curated.fact_orders` WHERE order_status = 'completed' ORDER BY order_date ASC LIMIT 1"
         ).result()
-    )[0]
+    )
+    if not existing_completed:
+        submit_spark_batch("2026-12-27", "scn4-seed-curated", lookback_days=21).check_returncode()
+        run_bq_merge_and_marts("scn4-seed-curated", "2026-12-27")
+        existing_completed = list(
+            bq.query(
+                f"SELECT order_id, order_status, order_total_usd, CAST(order_date AS STRING) AS dt FROM `{PROJECT_ID}.curated.fact_orders` WHERE order_status = 'completed' ORDER BY order_date ASC LIMIT 1"
+            ).result()
+        )
+    old_order = existing_completed[0]
     oid_20d = old_order["order_id"]
     dt_20d = old_order["dt"]
 
@@ -271,7 +280,6 @@ def main() -> None:
         "PASSED",
         f"Before mutation: {dict(old_order)}\nAfter incremental extract + Spark + BQ MERGE + Marts rebuild: {updated_row}",
     )
-
     # -------------------------------------------------------------------------
     # SCENARIO 5: Items file 5 hours late, and a corrected file for D-4
     # -------------------------------------------------------------------------

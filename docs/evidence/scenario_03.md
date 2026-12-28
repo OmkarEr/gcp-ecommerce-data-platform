@@ -1,7 +1,7 @@
 # Scenario 03: Backfill 14 days with parallelism (4 workers sharing distributed GCS rate limiter)
 
 **Status:** `PASSED`  
-**Captured At (UTC):** `2026-12-28T14:17:45.652524+00:00`
+**Captured At (UTC):** `2026-12-28T14:27:11.253362+00:00`
 
 ## Evidence & Execution Output
 

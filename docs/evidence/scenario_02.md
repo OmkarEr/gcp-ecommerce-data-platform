@@ -1,13 +1,13 @@
 # Scenario 02: API chaos at 30% 429s and 10% 5xx for one hour window
 
 **Status:** `PASSED`  
-**Captured At (UTC):** `2026-12-28T14:17:32.621953+00:00`
+**Captured At (UTC):** `2026-12-28T14:27:07.174659+00:00`
 
 ## Evidence & Execution Output
 
 ```text
 Chaos settings: rate_429=0.30, rate_5xx=0.10
-Extraction completed cleanly in 0.51s with bounded exponential backoff + Retry-After honoring.
+Extraction completed cleanly in 0.49s with bounded exponential backoff + Retry-After honoring.
 Published manifest: {
   "dataset": "orders",
   "partition_date": "2026-12-21",
