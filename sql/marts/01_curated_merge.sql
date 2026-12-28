@@ -24,7 +24,7 @@ SET
   region = S.region,
   segment = S.segment,
   marketing_consent = S.marketing_consent,
-  loyalty_tier = S.loyalty_tier,
+  loyalty_tier = CAST(S.loyalty_tier AS STRING),
   is_inferred = FALSE,
   run_id = @run_id
 FROM `ecom-de-l3-2612281039.staging.customers_stage` S
@@ -40,7 +40,7 @@ SELECT
   S.region,
   S.segment,
   S.marketing_consent,
-  S.loyalty_tier,
+  CAST(S.loyalty_tier AS STRING) AS loyalty_tier,
   S.updated_at
 FROM `ecom-de-l3-2612281039.staging.customers_stage` S
 JOIN `ecom-de-l3-2612281039.curated.dim_customer` T
@@ -53,7 +53,7 @@ WHERE S.updated_at > T.effective_from
     T.region != S.region
     OR T.segment != S.segment
     OR T.marketing_consent != S.marketing_consent
-    OR COALESCE(T.loyalty_tier, '') != COALESCE(S.loyalty_tier, '')
+    OR COALESCE(T.loyalty_tier, '') != COALESCE(CAST(S.loyalty_tier AS STRING), '')
   );
 
 UPDATE `ecom-de-l3-2612281039.curated.dim_customer` T
@@ -92,7 +92,7 @@ SELECT
   S.region,
   S.segment,
   S.marketing_consent,
-  S.loyalty_tier,
+  CAST(S.loyalty_tier AS STRING),
   epoch_ts,
   max_ts,
   TRUE,
@@ -113,7 +113,7 @@ SELECT DISTINCT
   'UNKNOWN',
   'unknown',
   'N',
-  NULL,
+  CAST(NULL AS STRING),
   epoch_ts,
   max_ts,
   TRUE,
