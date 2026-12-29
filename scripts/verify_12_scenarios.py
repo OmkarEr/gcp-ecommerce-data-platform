@@ -595,18 +595,26 @@ def main() -> None:
     # SCENARIO 12: Deletion request for one customer across every layer
     # -------------------------------------------------------------------------
     if not is_captured(12):
-        import types
+        import importlib.abc, importlib.machinery, types
         class _D:
             def __init__(self, *a, **kw): pass
             def __enter__(self): return self
             def __exit__(self, *a): pass
             def __rshift__(self, o): return o
-        for mn in ["airflow", "airflow.operators", "airflow.operators.python", "airflow.decorators", "airflow.models", "airflow.exceptions"]:
-            m = types.ModuleType(mn)
-            m.DAG = m.PythonOperator = _D
-            m.AirflowException = RuntimeError
-            m.dag = m.task = lambda *a, **kw: (lambda f: f)
-            sys.modules[mn] = m
+            def __call__(self, *a, **kw): return lambda f: f
+        class _AF(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+            def find_spec(self, fullname, path, target=None):
+                if fullname == "airflow" or fullname.startswith("airflow."):
+                    return importlib.machinery.ModuleSpec(fullname, self, is_package=True)
+                return None
+            def create_module(self, spec):
+                m = types.ModuleType(spec.name)
+                m.__path__ = []
+                m.AirflowException = RuntimeError
+                m.__getattr__ = lambda _: _D
+                return m
+            def exec_module(self, module): pass
+        sys.meta_path.insert(0, _AF())
         from privacy_deletion_dag import execute_customer_erasure  # noqa: E402
 
         support_sa = f"sa-persona-support@{PROJECT_ID}.iam.gserviceaccount.com"
