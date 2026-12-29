@@ -339,7 +339,24 @@ WHEN NOT MATCHED THEN
 
 -- 6. Out-of-order-safe incremental MERGE into curated.order_reconciliation
 MERGE `ecom-de-l3-2612281039.curated.order_reconciliation` T
-USING `ecom-de-l3-2612281039.staging.reconciliation_stage` S
+USING (
+  SELECT
+    R.order_id,
+    R.order_date,
+    R.customer_token,
+    R.order_status,
+    R.order_total_usd,
+    R.items_total_usd,
+    R.item_count,
+    R.reconciliation_status,
+    COALESCE(R.updated_at, I.max_item_updated_at, CURRENT_TIMESTAMP()) AS updated_at
+  FROM `ecom-de-l3-2612281039.staging.reconciliation_stage` R
+  LEFT JOIN (
+    SELECT order_id, MAX(updated_at) AS max_item_updated_at
+    FROM `ecom-de-l3-2612281039.staging.order_items_stage`
+    GROUP BY order_id
+  ) I ON R.order_id = I.order_id
+) S
 ON T.order_id = S.order_id
 WHEN MATCHED AND S.updated_at >= T.updated_at THEN
   UPDATE SET
