@@ -12,6 +12,9 @@ REPO="${REGION}-docker.pkg.dev/${PROJECT_ID}/ecom-platform"
 
 echo "=== [1/6] Configuring project & Terraform state bucket ==="
 gcloud config set project "${PROJECT_ID}"
+export GOOGLE_CLOUD_PROJECT="${PROJECT_ID}"
+export CLOUDSDK_CORE_PROJECT="${PROJECT_ID}"
+export GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)
 gcloud services enable storage.googleapis.com cloudresourcemanager.googleapis.com serviceusage.googleapis.com
 gcloud storage buckets describe "gs://${PROJECT_ID}-tfstate" >/dev/null 2>&1 || {
   gcloud storage buckets create "gs://${PROJECT_ID}-tfstate" --location="${REGION}" --uniform-bucket-level-access

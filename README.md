@@ -1,15 +1,43 @@
 # Cloud-Native E-Commerce Data Platform on GCP
 
-Production data engineering platform on GCP (`ecom-de-l3-2612281039`) with resilient API ingestion, contract-enforced PySpark ETL, SCD Type 2 modeling, BigQuery marts, column-level PII governance, GDPR erasure, and Cloud Monitoring.
+An end-to-end data engineering platform on Google Cloud Platform (`ecom-de-l3-2612281039`) featuring resilient API ingestion, contract-enforced PySpark processing, SCD Type 2 dimensional modeling, BigQuery analytical marts, column-level PII governance, automated GDPR right-to-erasure, and Cloud Monitoring observability.
 
-## Architecture
-- **Ingestion:** Cloud Run `orders-api`, `file-generator` job, checkpointed `orders-extractor` (4.5 RPS GCS limiter, atomic `_SUCCESS` markers).
-- **Processing:** Dataproc Serverless (`spark/etl_job.py`) enforcing YAML contracts, quarantine gates (`<=1%` quarantined, `>1%` blocked), and HMAC-SHA256 PII tokenization.
-- **Warehouse:** BigQuery `staging`, `curated` (SCD2 `dim_customer`, inferred members, 21d `MERGE`), and 8 `marts.*` tables.
-- **Governance:** `pii_vault.customer_pii` with Data Catalog policy tags, audited `pii-lookup` API, and cross-layer `privacy_deletion_dag`.
+---
 
-## Quickstart
-- Deploy: `./scripts/deploy.sh` | Replay: `./scripts/replay.sh 2026-12-20 2026-12-27` | Teardown: `./scripts/teardown.sh`
+## 1. Architecture Diagram
 
-## Verification Evidence (12/12 Passed)
-See `docs/evidence/scenario_01.md` through `docs/evidence/scenario_12.md` for live verification outputs across crash recovery, 429/5xx chaos, 14d backfill, late refunds, late/corrected files, inferred dimensions, SCD2 PIT revenue, quarantine gates, schema drift, GCS leases, PII RBAC/audit, and GDPR erasure.
+```text
++-------------------+     +-----------------------+     +----------------------------+
+|  Orders REST API  |     |  Batch File Generator |     |  YAML Data Contracts       |
+|  (Cloud Run Svc)  |     |  (Cloud Run Job)      |     |  (contracts/*.yaml)        |
++---------+---------+     +-----------+-----------+     +-------------+--------------+
+          |                           |                               |
+          v                           v                               v
++-------------------+     +----------------------------------------------------------+
+| Orders Extractor  |---->| GCS Raw Landing (gs://ecom-de-l3-2612281039-raw)         |
+| (Page Checkpoint  |     | Atomic _SUCCESS markers + Distributed GCS Rate Limiter   |
+|  + Chaos Backoff) |     | (4.5 RPS token bucket) + Object Lease Mutual Exclusion  |
++-------------------+     +---------------------------+------------------------------+
+                                                      |
+                                                      v
+                                    +------------------------------------+
+                                    | Dataproc Serverless (PySpark ETL)  |
+                                    | - Schema & Row DQ Contract Gates   |
+                                    | - Quarantine (<=1% pass, >1% fail) |
+                                    | - Salted HMAC-SHA256 Tokenization  |
+                                    +-----------------+------------------+
+                                                      |
+                        +-----------------------------+-----------------------------+
+                        v                                                           v
++-----------------------------------------------+   +-----------------------------------------------+
+| BigQuery Curated & Marts                      |   | BigQuery PII Vault & Audit                    |
+| - staging.* -> curated.* (SCD2 + Inferred)    |   | - pii_vault.customer_pii (Data Catalog Tags)  |
+| - 21-Day Out-of-Order Incremental MERGE       |   | - ops_audit.pii_access_audit & erasure_ledger |
+| - marts.* (8 Executive & Operational Marts)   |   | - ops_audit.partition_status                  |
++-----------------------+-----------------------+   +-----------------------+-----------------------+
+                        |                                                   |
+                        v                                                   v
++-----------------------------------------------+   +-----------------------------------------------+
+| Partition Readiness Status API (Cloud Run)    |   | Audited PII Lookup Service (Cloud Run)        |
+| PROVISIONAL (06:00 UTC) -> FINAL              |   | Role-gated support lookup + reason logging    |
++-----------------------------------------------+   +-----------------------------------------------+
